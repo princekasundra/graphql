@@ -1,25 +1,33 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
-
-import { NewAppScreen } from '@react-native/new-app-screen';
 import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import {
+  ApolloClient,
+  InMemoryCache,
+  HttpLink,
+} from '@apollo/client';
+import { ApolloProvider } from '@apollo/client/react';
+import CountriesScreen from './CountriesScreen'; // ✅ Correct filename
 
-function App() {
+const client = new ApolloClient({
+  link: new HttpLink({
+    uri: 'https://countries.trevorblades.com/', // Public GraphQL API
+  }),
+  cache: new InMemoryCache(),
+});
+
+export default function App() {
   const isDarkMode = useColorScheme() === 'dark';
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <ApolloProvider client={client}>
+      <SafeAreaProvider>
+        <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+        <AppContent />
+      </SafeAreaProvider>
+    </ApolloProvider>
   );
 }
 
@@ -28,10 +36,7 @@ function AppContent() {
 
   return (
     <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
+      <CountriesScreen />
     </View>
   );
 }
@@ -41,5 +46,3 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
-
-export default App;
